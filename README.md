@@ -12,12 +12,17 @@ Sistema web para barbearia, com página de apresentação, autenticação de cli
 - Seções de apresentação, como funciona, serviços, equipe e contato (com WhatsApp e mapa)
 - Rodapé com os dados da barbearia
 
-**Autenticação (front)**
+**Cadastro (completo, da tela ao banco)**
+
+- Nome completo, CPF, data de nascimento, telefone internacional, email, senha, confirmação de senha e aceite dos termos
+- CPF com máscara e validação dos dígitos verificadores; data de nascimento com máscara e validação; telefone com seletor de países, enviado no formato E.164
+- Todos os erros do formulário aparecem de uma vez, cada um embaixo do seu campo, venham do front ou da API
+- Aviso de email ou CPF já cadastrado
+- Senha guardada só como hash (Argon2)
+
+**Demais telas de autenticação (só o front, por enquanto)**
 
 - Login com email, senha, "Lembrar de mim" e links para cadastro e recuperação de senha
-- Cadastro com nome completo, CPF, data de nascimento, telefone internacional, email, senha, confirmação de senha e aceite dos termos
-- CPF com máscara e validação dos dígitos verificadores; data de nascimento com máscara e validação; telefone com seletor de países, enviado no formato E.164
-- Todos os erros do formulário aparecem de uma vez, cada um embaixo do seu campo
 - Recuperação de senha que não revela se o email está cadastrado
 - Redefinição de senha pelo token do link, com tela de link inválido
 - Botão de mostrar e ocultar senha
@@ -31,19 +36,22 @@ Sistema web para barbearia, com página de apresentação, autenticação de cli
 **API**
 
 - Rota de verificação de saúde da API e do banco
+- Cadastro de usuários
+- Respostas de erro num formato único
 - Documentação interativa com Swagger
 
-**Próximos passos:** autenticação no backend, agendamento de horários e área da barbearia.
+**Próximos passos:** login e logout com JWT, recuperação de senha no backend, agendamento de horários e área da barbearia.
 
 ## Tecnologias
 
-| Camada        | Tecnologias                                                                                                                            |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Frontend      | React (JavaScript), Vite, Tailwind CSS v4, shadcn/ui (Base UI, preset Nova, ícones Lucide, fonte Geist), React Router no modo de dados |
-| Backend       | Node com Express 5 e PostgreSQL; Redis para rate limiting e cache e BullMQ para fila (planejados)                                     |
-| Documentação  | OpenAPI com Swagger UI                                                                                                                 |
-| Ambiente      | Docker Compose                                                                                                                         |
-| Versionamento | Git e GitHub, com mensagens no padrão Conventional Commits                                                                             |
+| Camada        | Tecnologias                                                                                                                                   |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend      | React (JavaScript), Vite, Tailwind CSS v4, shadcn/ui (Base UI, preset Nova, ícones Lucide, fonte Geist), React Router no modo de dados, Axios |
+| Backend       | Node com TypeScript, Express 5, Prisma 7 e PostgreSQL; Zod para validação e Argon2 para o hash das senhas                                     |
+| Planejados    | JWT para autenticação, Redis para rate limiting e cache, BullMQ para fila                                                                     |
+| Documentação  | OpenAPI com Swagger UI                                                                                                                        |
+| Ambiente      | Docker Compose                                                                                                                                |
+| Versionamento | Git e GitHub, com mensagens no padrão Conventional Commits                                                                                    |
 
 ## Como rodar
 
@@ -68,7 +76,9 @@ docker compose up --build
 | Documentação da API | http://localhost:3000/docs |
 | PostgreSQL          | localhost:5432             |
 
-O código de `web/` e `api/` é montado dentro dos contêineres, então as alterações aparecem sem reiniciar nada.
+As tabelas do banco são criadas sozinhas: a API aplica as migrations pendentes toda vez que sobe.
+
+O código de `web/` e `api/` é montado dentro dos contêineres, então as alterações aparecem sem reiniciar nada. A exceção é o `openapi.yaml`, lido só quando a API sobe: depois de alterá-lo, rode `docker compose restart api`.
 
 Para testar no celular, abra `http://<IP do computador>:5173` com o celular no mesmo Wi-Fi.
 
@@ -94,26 +104,44 @@ barberhub/
 │       │   └── home/    # seções da página inicial
 │       ├── config/
 │       │   └── business.js  # dados da barbearia
-│       ├── lib/         # funções puras: cn, máscaras e validações
+│       ├── lib/         # cn, máscaras, validações e cliente da API (Axios)
 │       ├── pages/       # Home, páginas de autenticação e páginas de erro
 │       ├── routes/
 │       │   └── index.jsx    # rotas (createBrowserRouter)
 │       ├── assets/
 │       └── index.css    # tema e regras globais
 ├── api/                 # API REST
+│   ├── prisma/
+│   │   ├── schema.prisma    # models do banco
+│   │   └── migrations/      # histórico de mudanças do banco
 │   ├── src/
-│   │   ├── app.js       # configuração do Express e rotas
-│   │   ├── server.js    # inicia o servidor
-│   │   └── db.js        # conexão com o PostgreSQL
-│   └── openapi.yaml     # documentação da API
+│   │   ├── modules/
+│   │   │   ├── auth/        # rotas, controller, service e schemas
+│   │   │   └── health/      # verificação de saúde
+│   │   ├── errors/          # AppError
+│   │   ├── middlewares/     # errorHandler
+│   │   ├── lib/             # cliente do Prisma e schemas de campos
+│   │   ├── app.ts           # configuração do Express e rotas
+│   │   └── server.ts        # inicia o servidor
+│   ├── prisma.config.ts     # configuração do Prisma
+│   └── openapi.yaml         # documentação da API
 ├── compose.yaml         # front, API e banco
 └── .env.example         # variáveis de ambiente necessárias
 ```
 
+No `web/src`:
+
 - `components/`: peças genéricas e de estrutura, reaproveitáveis em qualquer tela.
 - `features/`: tudo que pertence a uma funcionalidade específica.
 - `pages/`: só monta as peças; não tem lógica própria.
-- `lib/`: lógica sem React, em funções puras.
+- `lib/`: lógica sem React.
+
+No `api/src`, cada módulo separa as responsabilidades:
+
+- `*.routes.ts`: liga cada endereço ao seu controller.
+- `*.controller.ts`: valida a requisição e monta a resposta HTTP.
+- `*.service.ts`: regra de negócio e acesso ao banco.
+- `*.schemas.ts`: formato esperado dos dados de entrada.
 
 ## Como o projeto está sendo feito
 
@@ -153,13 +181,26 @@ Ficam em `config/business.js`, usado pelo header, pela seção de contato e pelo
 - O envio é controlado pelo React (`onSubmit` com `preventDefault`), sem recarregar a página.
 - Os valores são lidos com `FormData`, pelo `name` de cada campo.
 - Os erros ficam num único estado `errors`, com a chave igual ao `name` do campo. No envio, todas as validações rodam de uma vez, e os dados só são convertidos e enviados se não houver erro.
+- Os erros da API usam o mesmo formato e caem no mesmo estado; os que não são de um campo aparecem acima do botão.
 - Toda validação do front é repetida no backend.
 
 ### API
 
-- O `app.js` monta o Express e o `server.js` só inicia o servidor, para que os testes possam usar o `app` sem abrir uma porta.
-- Uma única pool de conexões com o PostgreSQL, reaproveitada por toda a API.
-- A documentação fica num arquivo OpenAPI separado, mantendo o código das rotas limpo.
+- O `app.ts` monta o Express e o `server.ts` só inicia o servidor, para que os testes possam usar o `app` sem abrir uma porta.
+- O front chama `/api/...` no próprio endereço, e o proxy do Vite repassa para a API, sem precisar de CORS.
+- O Zod valida e normaliza os dados de entrada: CPF só com dígitos, email em minúsculas e data convertida.
+- As regras de cada campo ficam em `lib/schemas.ts`, para serem reaproveitadas entre formulários.
+- Um único cliente do Prisma, reaproveitado por toda a API.
+- Os erros são tratados num lugar só, o `errorHandler`. As rotas apenas lançam o erro:
+
+| Erro                                      | Status          | Resposta                            |
+| ----------------------------------------- | --------------- | ----------------------------------- |
+| Dados inválidos (`ZodError`)              | 400             | `{ "errors": { "campo": "..." } }`  |
+| Regra de negócio (`AppError`) com campos  | o do `AppError` | `{ "errors": { "campo": "..." } }`  |
+| Regra de negócio (`AppError`) sem campos  | o do `AppError` | `{ "message": "..." }`              |
+| Inesperado                                | 500             | `{ "message": "..." }`, sem detalhes internos |
+
+A documentação fica num arquivo OpenAPI separado, mantendo o código das rotas limpo.
 
 ### Navegação
 
