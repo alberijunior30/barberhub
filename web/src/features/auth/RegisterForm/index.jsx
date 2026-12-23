@@ -10,7 +10,8 @@ import { formatCpf, formatDate, toIsoDate } from "@/lib/masks";
 import { isValidBirthDate, isValidCpf, isValidPassword } from "@/lib/validators";
 import { useState } from "react";
 import { isValidPhoneNumber } from "react-phone-number-input";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
+import { api } from "@/lib/api"
 
 export function RegisterForm() {
   const [cpf, setCpf] = useState("");
@@ -19,7 +20,9 @@ export function RegisterForm() {
 
   const [errors, setErrors] = useState({});
 
-  function handleSubmit(event) {
+  const navigate = useNavigate();
+
+  async function handleSubmit(event) {
     event.preventDefault();
 
     const dados = Object.fromEntries(new FormData(event.currentTarget));
@@ -53,7 +56,20 @@ export function RegisterForm() {
 
     dados.birthDate = toIsoDate(dados.birthDate);
     dados.phone = phone;
-    console.log(dados);
+
+    dados.terms = dados.terms === "on";
+
+    try {
+      await api.post("/auth/register", dados);
+      navigate("/login");
+    }catch (error){
+      const response = error.response?.data;
+      setErrors(
+        response?.errors ?? {
+          form: response?.message ?? "Não foi possível conectar. Tente novamente."
+        }
+      )
+    }
   }
 
   return (
@@ -63,7 +79,7 @@ export function RegisterForm() {
         description="Cadastre-se para agendar seus horários com mais rapidez."
       />
       <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
-        <FormField id="name" label="Nome completo" autoComplete="name" />
+        <FormField id="name" label="Nome completo" autoComplete="name" error={errors.name} />
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField
             id="cpf"
@@ -92,7 +108,7 @@ export function RegisterForm() {
           placeholder="Número com DDD"
           error={errors.phone}
         />
-        <EmailField />
+        <EmailField error={errors.email} />
         <PasswordField
           autoComplete="new-password"
           description="Use entre 8 e 64 caracteres."
@@ -112,6 +128,13 @@ export function RegisterForm() {
             Li e aceito os termos de uso e a política de privacidade
           </label>
         </div>
+
+        {errors.form && (
+          <p role="alert" className="text-sm text-destructive">
+            {errors.form}
+          </p>
+        )}
+        
         <Button className="mt-6 h-11 w-full" type="submit">
           Cadastrar-se
         </Button>
