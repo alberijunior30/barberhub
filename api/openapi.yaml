@@ -34,3 +34,81 @@ paths:
                   database:
                     type: string
                     example: unavailable
+  /auth/register:
+    post:
+      summary: Cadastra um novo usuário.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, cpf, birthDate, phone, email, password, confirmPassword, terms]
+              properties:
+                name:
+                  type: string
+                  example: Ana Silva
+                cpf:
+                  type: string
+                  example: 529.982.247-25
+                birthDate:
+                  type: string
+                  format: date
+                  example: "2000-05-17"
+                phone:
+                  type: string
+                  example: "+5588999999999"
+                email:
+                  type: string
+                  format: email
+                  example: ana@email.com
+                password:
+                  type: string
+                  minLength: 8
+                  maxLength: 64
+                  example: senha12345
+                confirmPassword:
+                  type: string
+                  example: senha12345
+                terms:
+                  type: boolean
+                  example: true
+      responses:
+        "201":
+          description: Usuário cadastrado.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  name:
+                    type: string
+                    example: Ana Silva
+                  email:
+                    type: string
+                    example: ana@email.com
+        "400":
+          description: Dados inválidos.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: object
+                    example:
+                      cpf: Informe um CPF válido.
+        "409":
+          description: Email ou CPF já cadastrado.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: object
+                    example:
+                      email: Este email já está cadastrado.
