@@ -1,6 +1,6 @@
 import type { RequestHandler } from "express";
 import { registerSchema, loginSchema } from "./auth.schemas.js";
-import { registerUser, loginUser } from "./auth.service.js";
+import { registerUser, loginUser, getUserById } from "./auth.service.js";
 import { createAccessToken } from "../../lib/jwt.js";
 
 export const register: RequestHandler = async (req, res) =>{
@@ -21,5 +21,10 @@ export const login: RequestHandler = async (req, res) =>{
         maxAge: 15 * 60 * 1000
     })
 
+    return res.status(200).json(user)
+}
+
+export const me: RequestHandler = async (req, res) =>{
+    const user = await getUserById(res.locals.userId)
     return res.status(200).json(user)
 }

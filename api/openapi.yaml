@@ -137,3 +137,25 @@ paths:
           description: Dados inválidos.
         "401":
           description: Email ou senha incorretos.
+  /auth/me:
+    get:
+      summary: Retorna o usuário logado.
+      responses:
+        "200":
+          description: Dados do usuário.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  name:
+                    type: string
+                    example: Ana Silva
+                  email:
+                    type: string
+                    example: ana@email.com
+        "401":
+          description: Usuário não está logado.
