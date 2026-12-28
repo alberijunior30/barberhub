@@ -6,6 +6,9 @@ import { RegisterPage } from "../pages/RegisterPage";
 import { AuthLayout } from "@/features/auth/authLayout";
 import { ResetPasswordPage } from "@/pages/ResetPasswordPage";
 import { ErrorPage } from "@/pages/ErrorPages";
+import { AccountPage } from "@/pages/AccountPage";
+import { ProtecteRoute } from "@/features/auth/ProtecteRoute";
+
 export const router = createBrowserRouter([
   {
     element: <Outlet />,
@@ -21,6 +24,11 @@ export const router = createBrowserRouter([
           { path: "/reset-password", element: <ResetPasswordPage /> },
         ],
       },
+      {element: <ProtecteRoute />,
+        children: [
+          { path: "/account", element: <AccountPage />}
+        ]
+      }
     ],
   },
 ]);

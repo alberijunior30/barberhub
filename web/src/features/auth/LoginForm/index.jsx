@@ -24,7 +24,7 @@ export function LoginForm() {
     try {
       const response = await api.post("/auth/login", dados)
       setUser(response.data)
-      navigate("/")
+      navigate("/account")
     } catch (error) {
         const response = error.response?.data;
         setErrors(
