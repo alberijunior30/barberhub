@@ -1,12 +1,5 @@
 import { z } from "zod";
-import {
-  birthDateSchema,
-  cpfSchema,
-  emailSchema,
-  nameSchema,
-  passwordSchema,
-  phoneSchema,
-} from "../../lib/schemas.js";
+import { birthDateSchema, cpfSchema, emailSchema, nameSchema, passwordSchema, phoneSchema } from "../../lib/schemas.js";
 
 export const registerSchema = z
   .object({
@@ -25,3 +18,11 @@ export const registerSchema = z
   });
 
 export type RegisterInput = z.infer<typeof registerSchema>;
+
+export const loginSchema = z
+  .object({
+    email: emailSchema,
+    password: z.string().min(1, { error: "Informe sua senha."})
+    })
+
+export type LoginInput = z.infer<typeof loginSchema>

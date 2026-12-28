@@ -1,5 +1,5 @@
 import { prisma } from "../../lib/prisma.js";
-import type { RegisterInput } from "./auth.schemas.js";
+import type { RegisterInput, LoginInput } from "./auth.schemas.js";
 import { AppError } from "../../errors/app-error.js";
 import argon2 from "argon2"
 
@@ -38,4 +38,16 @@ export async function registerUser(data: RegisterInput){
         },
         select: {id: true, name: true, email:true},
     })
+}
+
+
+export async function loginUser(data: LoginInput ){
+    const user = await prisma.user.findUnique({where: { email: data.email}})
+    if (!user){
+        throw new AppError("Email ou senha incorretos.", 401)
+    }
+    if (! await argon2.verify(user.passwordHash, data.password)){
+        throw new AppError("Email ou senha incorretos.", 401)
+    }
+    return { id: user.id, name: user.name, email: user.email };
 }

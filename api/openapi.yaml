@@ -112,3 +112,28 @@ paths:
                     type: object
                     example:
                       email: Este email já está cadastrado.
+  /auth/login:
+    post:
+      summary: Autentica o usuário e guarda o token num cookie.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: ana@email.com
+                password:
+                  type: string
+                  example: senha12345
+      responses:
+        "200":
+          description: Login realizado.
+        "400":
+          description: Dados inválidos.
+        "401":
+          description: Email ou senha incorretos.

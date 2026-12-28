@@ -1,9 +1,25 @@
 import type { RequestHandler } from "express";
-import { registerSchema } from "./auth.schemas.js";
-import { registerUser } from "./auth.service.js";
+import { registerSchema, loginSchema } from "./auth.schemas.js";
+import { registerUser, loginUser } from "./auth.service.js";
+import { createAccessToken } from "../../lib/jwt.js";
 
 export const register: RequestHandler = async (req, res) =>{
     const data = registerSchema.parse(req.body)
     const user = await registerUser(data)
     return res.status(201).json(user)
+}
+
+export const login: RequestHandler = async (req, res) =>{
+    const data = loginSchema.parse(req.body)
+    const user = await loginUser(data)
+    const accessToken = createAccessToken(user.id)
+
+    res.cookie("accessToken", accessToken, {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV == "production",
+        maxAge: 15 * 60 * 1000
+    })
+
+    return res.status(200).json(user)
 }
