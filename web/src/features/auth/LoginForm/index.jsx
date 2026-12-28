@@ -5,19 +5,37 @@ import { EmailField } from "@/features/auth/EmailField";
 import { PasswordField } from "@/features/auth/PasswordField";
 import { Link } from "react-router";
 import { AuthHeader } from "@/features/auth/AuthHeader";
+import { api } from "@/lib/api";
+import { useState } from "react";
 
 export function LoginForm() {
-  function handleSubmit(event) {
+  const [errors, setErrors] = useState({})
+
+  async function handleSubmit(event) {
     event.preventDefault();
-    console.log("enviou");
+
+    const dados = Object.fromEntries(new FormData(event.currentTarget))
+
+    setErrors({})
+
+    try {
+      await api.post("/auth/login", dados)
+    } catch (error) {
+        const response = error.response?.data;
+        setErrors(
+          response?.errors ?? {
+            form: response?.message ?? "Não foi possível conectar. Tente novamente."
+          }
+        )
+    }
   }
 
   return (
     <Card className="w-full max-w-sm p-5 shadow-xl/30 sm:p-7">
       <AuthHeader title="Bem-vindo" description="Entre para agendar seu horário." />
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <EmailField />
-        <PasswordField />
+        <EmailField error={errors.email} />
+        <PasswordField error={errors.password} />
 
         <div className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <div className="flex items-center gap-2">
@@ -34,6 +52,12 @@ export function LoginForm() {
             Esqueci minha senha
           </Link>
         </div>
+
+        {errors.form && 
+        (<p role="alert" className="text-sm text-destructive">
+          {errors.form}
+          </p>
+        )}
 
         <Button className="mt-6 h-11 w-full" type="submit">
           Logar
