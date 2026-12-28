@@ -3,13 +3,16 @@ import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { EmailField } from "@/features/auth/EmailField";
 import { PasswordField } from "@/features/auth/PasswordField";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { AuthHeader } from "@/features/auth/AuthHeader";
 import { api } from "@/lib/api";
 import { useState } from "react";
+import { useAuth } from "../auth-context";
 
 export function LoginForm() {
   const [errors, setErrors] = useState({})
+  const {setUser} = useAuth()
+  const navigate = useNavigate()
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -19,7 +22,9 @@ export function LoginForm() {
     setErrors({})
 
     try {
-      await api.post("/auth/login", dados)
+      const response = await api.post("/auth/login", dados)
+      setUser(response.data)
+      navigate("/")
     } catch (error) {
         const response = error.response?.data;
         setErrors(
