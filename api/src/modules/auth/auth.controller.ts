@@ -28,3 +28,8 @@ export const me: RequestHandler = async (req, res) =>{
     const user = await getUserById(res.locals.userId)
     return res.status(200).json(user)
 }
+
+export const logout: RequestHandler = (req, res) =>{
+    res.clearCookie("accessToken")
+    res.status(204).end()
+}

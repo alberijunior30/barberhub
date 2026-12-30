@@ -159,3 +159,9 @@ paths:
                     example: ana@email.com
         "401":
           description: Usuário não está logado.
+  /auth/logout:
+    post:
+      summary: Encerra a sessão, apagando o cookie do token.
+      responses:
+        "204":
+          description: Sessão encerrada.
