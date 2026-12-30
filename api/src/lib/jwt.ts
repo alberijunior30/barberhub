@@ -1,6 +1,7 @@
 import jwt from "jsonwebtoken"
 
 const JWT_SECRET = process.env.JWT_SECRET
+export const ACCESS_TOKEN_SECONDS = Number(process.env.ACCESS_TOKEN_MINUTES ?? 15) * 60;
 
 if (!JWT_SECRET){
     throw new Error("Defina a variavel JWT_SECRET.")
@@ -9,7 +10,7 @@ if (!JWT_SECRET){
 const secrect: string = JWT_SECRET
 
 export function createAccessToken(userId: string) {
-    return jwt.sign({}, secrect, {subject: userId, expiresIn: "15m"})
+    return jwt.sign({}, secrect, {subject: userId, expiresIn: ACCESS_TOKEN_SECONDS})
 }
 
 
