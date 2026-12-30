@@ -33,26 +33,28 @@ export function Header({ links = [], actions }) {
             ))}
           </nav>
           {actions}
-          <Sheet open={state} onOpenChange={setState}>
-            <SheetTrigger
-              aria-label="Abrir menu"
-              className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "md:hidden")}
-            >
-              <Menu />
-            </SheetTrigger>
-            <SheetContent side="right" className="bg-card">
-              <SheetHeader>
-                <SheetTitle>Menu</SheetTitle>
-              </SheetHeader>
-              <nav className="flex flex-col gap-4 text-center">
-                {links.map((link) => (
-                  <a onClick={close} key={link.href} href={link.href}>
-                    {link.Label}
-                  </a>
-                ))}
-              </nav>
-            </SheetContent>
-          </Sheet>
+          {links?.length > 0 && (
+            <Sheet open={state} onOpenChange={setState}>
+              <SheetTrigger
+                aria-label="Abrir menu"
+                className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "md:hidden")}
+              >
+                <Menu />
+              </SheetTrigger>
+              <SheetContent side="right" className="bg-card">
+                <SheetHeader>
+                  <SheetTitle>Menu</SheetTitle>
+                </SheetHeader>
+                <nav className="flex flex-col gap-4 text-center">
+                  {links.map((link) => (
+                    <a onClick={close} key={link.href} href={link.href}>
+                      {link.Label}
+                    </a>
+                  ))}
+                </nav>
+              </SheetContent>
+            </Sheet>
+          )}
         </div>
       </Container>
     </header>
