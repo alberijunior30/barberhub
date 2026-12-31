@@ -1,6 +1,6 @@
 import type { RequestHandler } from "express";
 import { registerSchema, loginSchema } from "./auth.schemas.js";
-import { registerUser, loginUser, getUserById } from "./auth.service.js";
+import { registerUser, loginUser, getUserById, createRefreshToken } from "./auth.service.js";
 import { createAccessToken, ACCESS_TOKEN_SECONDS } from "../../lib/jwt.js";
 
 export const register: RequestHandler = async (req, res) =>{
@@ -20,6 +20,15 @@ export const login: RequestHandler = async (req, res) =>{
       secure: process.env.NODE_ENV == "production",
       maxAge: ACCESS_TOKEN_SECONDS * 1000,
     });
+
+    const refreshToken = await createRefreshToken(user.id, data.rememberMe)
+
+    res.cookie("refreshToken", refreshToken.token,{
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV == "production",
+        expires: refreshToken.expiresAt
+    })
 
     return res.status(200).json(user)
 }

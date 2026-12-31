@@ -21,6 +21,8 @@ export function LoginForm() {
 
     setErrors({})
 
+    dados.rememberMe = dados.rememberMe === "on"
+
     try {
       const response = await api.post("/auth/login", dados)
       setUser(response.data)
@@ -44,8 +46,8 @@ export function LoginForm() {
 
         <div className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <div className="flex items-center gap-2">
-            <Checkbox id="lembrar" name="lembrar" />
-            <label htmlFor="lembrar" className="text-sm whitespace-nowrap">
+            <Checkbox id="rememberMe" name="rememberMe" />
+            <label htmlFor="rememberMe" className="text-sm whitespace-nowrap">
               Lembrar de mim
             </label>
           </div>
@@ -58,9 +60,9 @@ export function LoginForm() {
           </Link>
         </div>
 
-        {errors.form && 
-        (<p role="alert" className="text-sm text-destructive">
-          {errors.form}
+        {errors.form && (
+          <p role="alert" className="text-sm text-destructive">
+            {errors.form}
           </p>
         )}
 

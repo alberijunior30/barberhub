@@ -2,6 +2,9 @@ import { prisma } from "../../lib/prisma.js";
 import type { RegisterInput, LoginInput } from "./auth.schemas.js";
 import { AppError } from "../../errors/app-error.js";
 import argon2 from "argon2"
+import { generateRefreshToken, hashRefreshToken } from "../../lib/refresh-token.js";
+
+const DAY_IN_MS = 24 * 60 * 60 * 1000;
 
 export async function registerUser(data: RegisterInput){
     const existingUsers = await prisma.user.findMany({
@@ -63,4 +66,19 @@ export async function getUserById(id: string){
     }
 
     return user
+}
+
+export async function createRefreshToken(userId: string, rememberMe: boolean){
+    const token = generateRefreshToken()
+    const days = rememberMe? 30 : 1;
+    const expiresAt = new Date(Date.now() + days * DAY_IN_MS)
+
+    await prisma.refreshToken.create({
+        data:{
+            tokenHash: hashRefreshToken(token),
+            userId,
+            expiresAt
+        }
+    })
+    return {token, expiresAt}
 }

@@ -114,7 +114,7 @@ paths:
                       email: Este email já está cadastrado.
   /auth/login:
     post:
-      summary: Autentica o usuário e guarda o token num cookie.
+      summary: Autentica o usuário e guarda os tokens em cookies.
       requestBody:
         required: true
         content:
@@ -130,6 +130,11 @@ paths:
                 password:
                   type: string
                   example: senha12345
+                rememberMe:
+                  type: boolean
+                  default: false
+                  description: Mantém o login por 30 dias em vez de 1.
+                  example: false
       responses:
         "200":
           description: Login realizado.

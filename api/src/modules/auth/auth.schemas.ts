@@ -19,10 +19,10 @@ export const registerSchema = z
 
 export type RegisterInput = z.infer<typeof registerSchema>;
 
-export const loginSchema = z
-  .object({
-    email: emailSchema,
-    password: z.string().min(1, { error: "Informe sua senha."})
-    })
+export const loginSchema = z.object({
+  email: emailSchema,
+  password: z.string().min(1, { error: "Informe sua senha." }),
+  rememberMe: z.boolean().default(false),
+});
 
 export type LoginInput = z.infer<typeof loginSchema>
