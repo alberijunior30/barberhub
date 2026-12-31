@@ -1,6 +1,3 @@
-import { cn } from "@/lib/utils";
-import { Link } from "react-router";
-import { buttonVariants } from "@/components/ui/button";
 import { Header } from "@/components/layouts/Header";
 import { HeroSection } from "@/features/home/HeroSection";
 import { HowItWorksSection } from "@/features/home/HowItWorksSection";
@@ -8,6 +5,7 @@ import { ServicesSection } from "@/features/home/ServicesSection";
 import { TeamSection } from "@/features/home/TeamSection";
 import { ContactSection } from "@/features/home/ContactSection";
 import { Footer } from "@/components/layouts/Footer";
+import { AuthActions } from "@/features/auth/AuthActions";
 export function Home() {
   const navLinks = [
     { href: "#servicos", Label: "Serviços" },
@@ -19,11 +17,7 @@ export function Home() {
     <>
       <Header
         links={navLinks}
-        actions={
-          <Link to="/login" className={cn(buttonVariants(), "p-5")}>
-            Entrar
-          </Link>
-        }
+        actions={<AuthActions/>}
       />
 
       <HeroSection />
